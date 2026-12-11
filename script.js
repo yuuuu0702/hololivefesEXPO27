@@ -246,3 +246,40 @@ const layers = [
 ];
 
 document.getElementById("timetable").innerHTML = layers.join("\n");
+
+// 元の配置を保持しながら日別表示・検索・推し登録を追加。
+const table = document.getElementById('timetable');
+const original = [...table.children].map(el=>({el,x:parseFloat(el.style.left)||0,w:parseFloat(el.style.width)||0,y:parseFloat(el.style.top)||0}));
+const dayOf = x => x>=820?3:x>=450?2:x>=80?1:0;
+const normalize = s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+let favorites = new Set();
+try { favorites = new Set(JSON.parse(localStorage.getItem('expo27-favorites')||'[]')); } catch {}
+const events = [...table.querySelectorAll('.event')].map(el=>{
+ const labels=[...el.querySelectorAll('.label')].map(n=>n.textContent);
+ const time=labels.join(' ').match(/(\d{2}:\d{2})[–-](\d{2}:\d{2})/);
+ const names=[...el.querySelectorAll('img')].map(img=>{const id=img.src.match(/icon-(\d+)/)?.[1];const name=iconMembers[id];if(name)img.alt=name;return name;}).filter(Boolean);
+ const live=labels.find(s=>Object.hasOwn(liveMembers,s));
+ if(live&&labels.some(s=>s.includes('START')))names.push(...liveMembers[live].split('|'));
+ const x=parseFloat(el.style.left), day=dayOf(x);
+ const lane=x-(80+(day-1)*370);
+ const title=labels.filter(s=>!/^\d{2}:\d{2}[–-]/.test(s)).join(' ') || (lane>=178?'EXPO STAGE 2':lane>=106?'EXPO STAGE 1':'オープニングセレモニー');
+ el.title=[title,...names].join(' / ');
+ return {el,day,time,names,title};
+});
+const names=[...new Set([...Object.values(liveMembers).flatMap(s=>s.split('|')),...Object.values(iconMembers)])].sort((a,b)=>a.localeCompare(b,'ja'));
+const favBox=document.getElementById('favorites');
+for(const name of names){const label=document.createElement('label'), input=document.createElement('input');input.type='checkbox';input.checked=favorites.has(name);input.addEventListener('change',()=>{input.checked?favorites.add(name):favorites.delete(name);try{localStorage.setItem('expo27-favorites',JSON.stringify([...favorites]));}catch{} refresh();});label.append(input,' '+name);favBox.append(label);}
+let day=matchMedia('(max-width:700px)').matches?1:0;
+const nav=document.getElementById('days');
+for(const [i,label] of ['全日','DAY 1','DAY 2','DAY 3'].entries()){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{day=i;layout();refresh();tick();};nav.append(b);}
+function layout(){
+ table.classList.toggle('single',!!day);table.style.width=day?'454px':'1200px';table.style.height=day&&day!==2?'1460px':'1688px';
+ for(const {el,x,w,y} of original){const d=dayOf(x);const shared=d===0;el.style.display=day&&!shared&&d!==day?'none':'';el.style.left=(day&&!shared?x-(day-1)*370:x)+'px';if(shared&&w>1000)el.style.width=(day?(x===0?454:359):w)+'px';}
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===day)));
+}
+function refresh(){const q=normalize(document.getElementById('search').value);let count=0;for(const e of events){const hit=!q||normalize([e.title,...e.names,e.time?.[0]||''].join(' ')).includes(q);e.el.classList.toggle('dim',!hit);e.el.classList.toggle('match',!!q&&hit);e.el.classList.toggle('favorite',e.names.some(n=>favorites.has(n)));if(hit&&(!day||day===e.day))count++;}document.getElementById('results').textContent=(q?`表示日の検索結果：${count}件 ／ `:'')+`推し登録：${favorites.size}人（出演者名はライブ出演表を中心に対応）`;}
+document.getElementById('search').addEventListener('input',refresh);
+const line=document.createElement('div');line.className='now-line';line.innerHTML='<span></span>';table.append(line);
+const mins=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};
+function tick(){const parts=Object.fromEntries(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));const date=`${parts.year}-${parts.month}-${parts.day}`, time=`${parts.hour}:${parts.minute}`, n=mins(time), today=['2027-03-12','2027-03-13','2027-03-14'].indexOf(date)+1;document.getElementById('clock').textContent=`日本時間 ${date} ${time}:${parts.second}`+(today?` / DAY ${today}`:'');line.hidden=!(today&&(!day||day===today)&&n>=480&&n<=1290);line.style.left=(80+(day?0:today-1)*370)+'px';line.style.width='354px';line.style.top=(151+(n-480)*1.29)+'px';line.firstChild.textContent=time;for(const e of events){const ed=`2027-03-${11+e.day}`;e.el.classList.toggle('ongoing',!!e.time&&today===e.day&&n>=mins(e.time[1])&&n<mins(e.time[2]));e.el.classList.toggle('ended',!!e.time&&(date>ed||(date===ed&&n>=mins(e.time[2]))));}}
+layout();refresh();tick();setInterval(tick,1000);
