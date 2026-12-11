@@ -1,46 +1,45 @@
-images/members/ の各PNGを同名のPNGで上書きすると、タイムテーブル内の全出演箇所に反映されます。
-既存のライブ出演者一覧画像（stage1.png等）は一枚の画像なので対象外です。
-初期画像は確認済み番号の最初の出現から採用。
+時間割の全59箇所は images/members/ の42枚を直接参照します。旧 images/icons/ は不要です。
+同名PNGの上書きで全出演箇所に反映されます。fes集合画像は対象外です。
 
-小鳥遊キアラ : 01
-ハコス・ベールズ : 02
-熱千めら : 03
-宙科そぴあ : 04
-鈴鳴つづり : 05
-百灯キョーコ : 06
-宝鐘マリン : 07
-フワワ・アビスガード : 08
-角巻わため : 09
-IRyS : 10
-輪堂千速 : 11
-綺々羅々ヴィヴィ : 12
-アーニャ・メルフィッサ : 13
-オーロ・クロニー : 14
-博衣こより : 15
-儒烏風亭らでん : 16
-轟はじめ : 17
-ロボ子さん : 20
-癒月ちょこ : 22
-クレイジー・オリー : 23
-森カリオペ : 24
-大神ミオ : 27
-鷹嶺ルイ : 28
-雪花ラミィ : 30
-白銀ノエル : 31
-響咲リオナ : 32
-虎金妃笑虎 : 33
-桃鈴ねね : 34
-水宮枢 : 35
-アイラニ・イオフィフティーン : 36
-夏色まつり : 41
-さくらみこ : 42
-大空スバル : 43
-ベスティア・ゼータ : 45
-一伊那尓栖 : 48
-セシリア・イマーグリーン : 49
-ジジ・ムリン : 50
-ラオーラ・パンテーラ : 53
-風真いろは : 56
-音乃瀬奏 : 57
-白上フブキ : 58
-尾丸ポルカ : 59
+小鳥遊キアラ: images/members/takanashi_kiara.png
+ハコス・ベールズ: images/members/hakos_baelz.png
+熱千めら: images/members/netsuchi_mera.png
+宙科そぴあ: images/members/sorashina_sopia.png
+鈴鳴つづり: images/members/suzunari_tsuzuri.png
+百灯キョーコ: images/members/hyakuto_kyoko.png
+宝鐘マリン: images/members/houshou_marine.png
+フワワ・アビスガード: images/members/fuwawa_abyssgard.png
+角巻わため: images/members/tsunomaki_watame.png
+IRyS: images/members/irys.png
+輪堂千速: images/members/rindo_chihaya.png
+綺々羅々ヴィヴィ: images/members/kirara_vivi.png
+アーニャ・メルフィッサ: images/members/anya_melfissa.png
+オーロ・クロニー: images/members/ouro_kronii.png
+博衣こより: images/members/hakui_koyori.png
+儒烏風亭らでん: images/members/juufuutei_raden.png
+轟はじめ: images/members/todoroki_hajime.png
+ロボ子さん: images/members/robocosan.png
+癒月ちょこ: images/members/yuzuki_choco.png
+クレイジー・オリー: images/members/kureiji_ollie.png
+森カリオペ: images/members/mori_calliope.png
+大神ミオ: images/members/ookami_mio.png
+鷹嶺ルイ: images/members/takane_lui.png
+雪花ラミィ: images/members/yukihana_lamy.png
+白銀ノエル: images/members/shirogane_noel.png
+響咲リオナ: images/members/isaki_riona.png
+虎金妃笑虎: images/members/koganei_niko.png
+桃鈴ねね: images/members/momosuzu_nene.png
+水宮枢: images/members/mizumiya_su.png
+アイラニ・イオフィフティーン: images/members/airani_iofifteen.png
+夏色まつり: images/members/natsuiro_matsuri.png
+さくらみこ: images/members/sakura_miko.png
+大空スバル: images/members/oozora_subaru.png
+ベスティア・ゼータ: images/members/vestia_zeta.png
+一伊那尓栖: images/members/ninomae_inanis.png
+セシリア・イマーグリーン: images/members/cecilia_immergreen.png
+ジジ・ムリン: images/members/gigi_murin.png
+ラオーラ・パンテーラ: images/members/raora_panthera.png
+風真いろは: images/members/kazama_iroha.png
+音乃瀬奏: images/members/otonose_kanade.png
+白上フブキ: images/members/shirakami_fubuki.png
+尾丸ポルカ: images/members/omaru_polka.png
