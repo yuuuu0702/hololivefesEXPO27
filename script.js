@@ -257,7 +257,7 @@ try { favorites = new Set(JSON.parse(localStorage.getItem('expo27-favorites')||'
 const events = [...table.querySelectorAll('.event')].map(el=>{
  const labels=[...el.querySelectorAll('.label')].map(n=>n.textContent);
  const time=labels.join(' ').match(/(\d{2}:\d{2})[–-](\d{2}:\d{2})/);
- const names=[...el.querySelectorAll('img')].map(img=>{const id=img.src.match(/icon-(\d+)/)?.[1];const name=iconMembers[id];if(name)img.alt=name;return name;}).filter(Boolean);
+ const names=[...el.querySelectorAll('img')].map(img=>{const id=img.src.match(/icon-(\d+)/)?.[1];const name=iconMembers[id];if(name){img.alt=name;img.src=memberIcons[name];img.style.objectFit="contain";}return name;}).filter(Boolean);
  const live=labels.find(s=>Object.hasOwn(liveMembers,s));
  if(live&&labels.some(s=>s.includes('START')))names.push(...liveMembers[live].split('|'));
  const x=parseFloat(el.style.left), day=dayOf(x);
@@ -268,7 +268,17 @@ const events = [...table.querySelectorAll('.event')].map(el=>{
 });
 const names=[...new Set([...Object.values(liveMembers).flatMap(s=>s.split('|')),...Object.values(iconMembers)])].sort((a,b)=>a.localeCompare(b,'ja'));
 const favBox=document.getElementById('favorites');
-for(const name of names){const label=document.createElement('label'), input=document.createElement('input');input.type='checkbox';input.checked=favorites.has(name);input.addEventListener('change',()=>{input.checked?favorites.add(name):favorites.delete(name);try{localStorage.setItem('expo27-favorites',JSON.stringify([...favorites]));}catch{} refresh();});label.append(input,' '+name);favBox.append(label);}
+const grouped = new Set();
+function addGroup(title, members){
+ const section=document.createElement('section');section.className='member-group';
+ const heading=document.createElement('h3');heading.textContent=title;section.append(heading);
+ const group=document.createElement('div');group.className='member-options';section.append(group);
+ for(const name of members){if(!names.includes(name)||grouped.has(name))continue;grouped.add(name);const label=document.createElement('label'), input=document.createElement('input');input.type='checkbox';input.checked=favorites.has(name);input.addEventListener('change',()=>{input.checked?favorites.add(name):favorites.delete(name);try{localStorage.setItem('expo27-favorites',JSON.stringify([...favorites]));}catch{} refresh();});label.append(input,' '+name);group.append(label);}
+ if(group.children.length)favBox.append(section);
+}
+for(const [title,list] of memberGroups)addGroup(title,list.split('|'));
+addGroup('その他',names.filter(n=>!grouped.has(n)));
+
 let day=matchMedia('(max-width:700px)').matches?1:0;
 const nav=document.getElementById('days');
 for(const [i,label] of ['全日','DAY 1','DAY 2','DAY 3'].entries()){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{day=i;layout();refresh();tick();};nav.append(b);}
@@ -277,7 +287,7 @@ function layout(){
  for(const {el,x,w,y} of original){const d=dayOf(x);const shared=d===0;el.style.display=day&&!shared&&d!==day?'none':'';el.style.left=(day&&!shared?x-(day-1)*370:x)+'px';if(shared&&w>1000)el.style.width=(day?(x===0?454:359):w)+'px';}
  [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===day)));
 }
-function refresh(){const q=normalize(document.getElementById('search').value);let count=0;for(const e of events){const hit=!q||normalize([e.title,...e.names,e.time?.[0]||''].join(' ')).includes(q);e.el.classList.toggle('dim',!hit);e.el.classList.toggle('match',!!q&&hit);e.el.classList.toggle('favorite',e.names.some(n=>favorites.has(n)));if(hit&&(!day||day===e.day))count++;}document.getElementById('results').textContent=(q?`表示日の検索結果：${count}件 ／ `:'')+`推し登録：${favorites.size}人（出演者名はライブ出演表を中心に対応）`;}
+function refresh(){const q=normalize(document.getElementById('search').value);let count=0;for(const e of events){const hit=!q||normalize([e.title,...e.names,e.time?.[0]||''].join(' ')).includes(q);e.el.classList.toggle('dim',!hit);e.el.classList.toggle('match',!!q&&hit);e.el.classList.toggle('favorite',e.names.some(n=>favorites.has(n)));if(hit&&(!day||day===e.day))count++;}document.getElementById('results').textContent=(q?`表示日の検索結果：${count}件 ／ `:'')+`推し登録：${favorites.size}人`;}
 document.getElementById('search').addEventListener('input',refresh);
 const line=document.createElement('div');line.className='now-line';line.innerHTML='<span></span>';table.append(line);
 const mins=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};
