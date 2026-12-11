@@ -246,6 +246,16 @@ const layers = [
 ];
 
 document.getElementById("timetable").innerHTML = layers.join("\n");
+// Keep canonical paths for member matching; fall back to flat uploads.
+for (const img of document.querySelectorAll('#timetable img')) {
+ const path = img.getAttribute('src');
+ if (!path || !path.startsWith('images/')) continue;
+ const fallback = path.split('/').pop();
+ const retry = () => { if (img.getAttribute('src') !== fallback) img.src = fallback; };
+ img.addEventListener('error', retry, {once:true});
+ if (img.complete && img.naturalWidth === 0) retry();
+}
+
 
 // 元の配置を保持しながら日別表示・検索・推し登録を追加。
 const table = document.getElementById('timetable');
@@ -258,7 +268,7 @@ const memberByIcon = new Map(Object.entries(memberIcons).map(([name,path])=>[pat
 const events = [...table.querySelectorAll('.event')].map(el=>{
  const labels=[...el.querySelectorAll('.label')].map(n=>n.textContent);
  const time=labels.join(' ').match(/(\d{2}:\d{2})[–-](\d{2}:\d{2})/);
- const names=[...el.querySelectorAll('img')].map(img=>{const name=memberByIcon.get(img.getAttribute('src'));if(name){img.alt=name;img.style.objectFit="contain";}return name;}).filter(Boolean);
+ const names=[...el.querySelectorAll('img')].map(img=>{const name=memberByIcon.get(img.getAttribute('src')) || memberByIcon.get('images/members/'+img.getAttribute('src'));if(name){img.alt=name;img.style.objectFit="contain";}return name;}).filter(Boolean);
  const live=labels.find(s=>Object.hasOwn(liveMembers,s));
  if(live&&labels.some(s=>s.includes('START')))names.push(...liveMembers[live].split('|'));
  const x=parseFloat(el.style.left), day=dayOf(x);
